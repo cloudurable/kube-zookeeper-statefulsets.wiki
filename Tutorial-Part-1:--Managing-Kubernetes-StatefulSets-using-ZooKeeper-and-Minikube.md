@@ -60,7 +60,9 @@ yet exhibits a lot of the same needs as many disturbed, stateful, clustered appl
 > BTW, This is not my first rodeo with [ZooKeeper](https://github.com/cloudurable/zookeeper-cloud) or [Kafka](https://github.com/cloudurable/kafka-cloud) or even [deploying stateful clustered services (cassandra)](https://github.com/cloudurable/cassandra-image)
   or [managing them](https://www.linkedin.com/pulse/spark-cluster-metrics-influxdb-rick-hightower/) or setting up [KPIs](https://github.com/cloudurable/spark-cluster), but this is the first time I wrote about doing it with Kubernetes. I have also written [leadership election libs](https://github.com/advantageous/elekt) and have done [clustering](https://github.com/advantageous/qbit) with tools like ZooKeeper, namely, etcd and [Consul](https://github.com/advantageous/elekt-consul).
 
-
+## Where to find the code
+You can find the code for this project at: 
+* [Mini-Kube](https://github.com/cloudurable/kube-zookeeper-statefulsets/tree/redhat-minikube-1) - branch that got the zookeeper example running in minikube and RedHat OSE installed on my local laptop.  
 
 ## Running ZooKeeper, A Distributed System Coordinator
 
