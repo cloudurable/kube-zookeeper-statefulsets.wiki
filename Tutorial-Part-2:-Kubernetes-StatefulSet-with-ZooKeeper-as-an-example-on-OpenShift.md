@@ -4,7 +4,7 @@
 
 This is part 2. In part 1 of this tutorial, we got an example of a ZooKeeper StatefulSet running locally with [minkube](https://kubernetes.io/docs/tasks/tools/install-minikube/). 
 
-https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube
+This really builds on the last tutorial and deploys to Red Hat Open Shift local dev. Please refer to the [first tutorial)[https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube].
 
 I base this tutorial from the one on the Kubernetes site on ZooKeeper and StatefulSet
 but I am going to deploy to MiniKube, local Open Shift, and KIND.
