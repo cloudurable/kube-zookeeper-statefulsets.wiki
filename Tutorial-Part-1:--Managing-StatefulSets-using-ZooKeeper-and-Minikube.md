@@ -1,4 +1,4 @@
-# StatefulSet with ZooKeeper as an example
+# Kubernetes StatefulSet with ZooKeeper as an example
 
 ## Background
 I was having a really hard time deploying Kafka to Kubernetes.
