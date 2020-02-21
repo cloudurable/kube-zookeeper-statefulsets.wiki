@@ -123,9 +123,9 @@ I have written these three at some level already:
 1. Tutorial 3: Using Kustomize 
 
 I have not written tutorial 4 yet, but I already decided it will be on using config maps. 
-Tutorial 5 will be running Kafka on top of ZooKeeper. I already wrote the code. 
+Tutorial 5 will be running Kafka on top of ZooKeeper. I already wrote the code for tutorial 5. 
 
-It should be fun and you can do it all from your laptop. :) 
+This tutorial should be fun and you can do it all from your laptop. :) 
 
 ____
 
