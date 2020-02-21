@@ -309,6 +309,9 @@ spec:
 
 ```sh
 
+    └── prod
+        ├── kustomization.yml
+        └── zookeeper-prod.yml
 ``` 
 
 #### prod/kustomization.yaml
