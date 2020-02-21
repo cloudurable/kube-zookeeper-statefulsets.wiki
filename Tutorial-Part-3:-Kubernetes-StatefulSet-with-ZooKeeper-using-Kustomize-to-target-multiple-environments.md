@@ -223,4 +223,134 @@ commonLabels:
 Notice that `bases` specifies the base yaml file from before. Then `patchesStrategicMerge` is a yaml file with the parts that you want to override. 
 
 
+The `patchesStrategicMerge` applies patches to the matching Kube object (it matches by Group/Version/Kind + Name/Namespace). The patch file you specify is `zookeeper-dev.yml` and it contains just the config definitions that you want to override. 
+
+Let's look at the bits that we override. 
+
+#### dev/zookeeper-dev.yml
+```yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  replicas: 1
+  template:
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: "app"
+                      operator: In
+                      values:
+                      - zookeeper
+                topologyKey: "kubernetes.io/hostname"
+      containers:
+      - name: kubernetes-zookeeper
+        command:
+          - sh
+          - -c
+          - "start.sh --servers=1 "
+        resources:
+          requests:
+            memory: "250Mi"
+            cpu: "0.12"
+
+```
+
+We also added dev labels to everything, just in case we want to deploy another version at the same time in the same namespace.
+
+Let's say we ran into an issue that we can reproduce and we think it is because we use three zookeeper instances in the integration environment but the only one we are testing locally so you decide to create an overlay that has three images that run locally on your laptop cluster.  
+
+
+#### Dev 3 for testing with ZooKeeper for three node ensemble 
+
+```sh
+    ├── dev-3
+    │   ├── kustomization.yml
+    │   └── zookeeper-dev3.yml
+```
+
+#### dev-3/kustomization.yaml
+```yaml
+bases:
+- ../dev/
+
+patchesStrategicMerge:
+- zookeeper-dev3.yml
+
+```
+
+#### dev-3/zookeeper-dev3.yml
+```yaml 
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  replicas: 3
+  template:
+    spec:
+      containers:
+      - name: kubernetes-zookeeper
+        command:
+          - sh
+          - -c
+          - "start.sh --servers=3"
+
+```
+
+
+## Prod directory
+
+```sh
+
+``` 
+
+#### prod/kustomization.yaml
+```sh
+bases:
+- ../../base/
+
+patchesStrategicMerge:
+- zookeeper-prod.yml
+
+commonLabels:
+  deployment-env: production 
+
+```
+
+
+#### prod/zookeeper-prod.yaml
+```yaml 
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  replicas: 3
+  template:
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            - labelSelector:
+                matchExpressions:
+                  - key: "app"
+                    operator: In
+                    values:
+                    - zookeeper
+              topologyKey: "kubernetes.io/hostname"
+      containers:
+      - name: kubernetes-zookeeper
+        resources:
+          requests:
+            memory: "500Mi"
+            cpu: "0.5"
+
+```
 
