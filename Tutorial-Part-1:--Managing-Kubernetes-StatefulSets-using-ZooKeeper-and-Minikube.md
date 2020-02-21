@@ -4,63 +4,76 @@
 I was having a really hard time deploying Kafka to Kubernetes.
 It worked fine when we were doing development and integration.
 We started with [Minikube](https://github.com/kubernetes/minikube) for local development.
-I created a MicroSerivce that uses Kafka in Spring Boot. I ran Kafka in minikube with Helm 2.
+
+We created a MicroSerivce that uses Kafka in Spring Boot. We ran Kafka in minikube with Helm 2.
 By the way, Minikube is a mini Kubernetes that easily runs on macOS, Linux, and Windows.
 Minikube is great for local application development and supports a lot of Kubernetes.
-It is great for local testing.
+It is great for local testing and we also used it for integration testing. 
 
 Later we set up a pipeline and we wanted to use some of the same end to end tests
 that we used for local dev in Jenkins so we decided to switch to
 [Kind](https://kind.sigs.k8s.io/) for a variety of
-reason. A chief reason was this was a shared Jenkins environment
+reasons. A chief reason was this was a shared Jenkins environment
 (so we can't just install stuff and docker was there already) and the other reason was although
-we could get minikube to run on an AWS worker instance there were too many limitations.
+we could get ***minikube*** to run on a Jenkins AWS worker instance there were too many limitations which KIND did not seem to have. And it could have just been our knowledge of Minikube, but Kind worked so we switched.
 
 Kind is similar to minikube and it is also a tool for running mini Kubernetes clusters
 using Docker container as nodes. It was created to test Kubernetes but it fits well
 with our use cases.
 
-One issue we had with Kind was running some of the Helm 2 install for Kafka.
-After trying to debug for a good 1/2 day, we tried to switch to Helm 3, and lo
-and behold, it just worked.
+One issue we had with Kind was running some of the Helm 2 installs for Kafka.
+After trying to debug for a good 1/2 day, we tried Helm 3, and lo
+and behold, it just worked. We switched. Just like that. Bump and run. 
+The path of least resistance. 
 
 By the way, I wrote a [getting started with minikube](http://cloudurable.com/blog/kubernetes_k8s_osx_setup_brew/index.html)
 and a [Kubernetes cheatsheet](http://cloudurable.com/blog/kubernetes_k8s_kubectl_cheat_sheet/index.html),
-if you are new to minikube and kubernetes, start there. I also wrote down a lot
-of tools that I use. The cheatsheet will be updated at some point to include Kind.
+if you are new to minikube and Kubernetes, start there. I also wrote down a lot
+of tools that I use. The cheat sheet will be updated at some point to include Kind.
+Also, I would love some collaboration and tips to add to the cheatsheet. I need to give it a second look. 
+
 
 Let's see, we wanted to deploy to a shared environment. We tested our integration test scripts
-and Kafka install on GKE, local Open Shift (tried minishift but then switch to and now Red Hat CodeReady Containers),
-Minikube and KIND. Then we ran into an issue with a shared Open Shift container.
+and Kafka installs on GKE (using Helm 3), local Open Shift (tried minishift but then switch to and now Red Hat CodeReady Containers), Minikube and KIND. Then we ran into an issue with a shared Open Shift container.
+
+
 The same Helm 3 install that was working everywhere else was failing due to Pod policies
-which are not changeable due to corporate Infosec policies.
-Also at one point we were told we can't use Helm 3 (some corporate policy), and
-we have to define our own docker containers. Now, I am not sure either of those are still
-true, but we learn and adapt. This has nothing to do with Open Shift.
+which are not changeable due to corporate Infosec policies (so far anyway). 
+
+Also at one point, we were told we can't use Helm 3 (some corporate policy), and
+we have to define our own docker containers. Now, I am not sure either of those is still
+true, but we learn and adapt. This has nothing to do with Open Shift. I am not an Open Shift hater. 
 Now there could be a way to get the Helm 3 install to work. But since it does so much,
 I found tracking down the issues and being compliant was difficult.
 
-The lead Infra/DevOps guy in charge, told me to write my own StatefulSet, and do my own PV, PVC.
+The lead Infra/DevOps guy-in-charge told me to write my own StatefulSet, and do my own PV, PVC.
+I have always just used Helm for anything that needed PV or PVCs. 
 I did. I learned a lot. Debugging and troubleshooting and working around pod policies not
 to mention differences in MiniKube, GKE, KIND, and Open Shift local vs. Open Shift shared corp
-gave me a new perspective.
+gave me a new perspective. Which is why I decided to write some of this stuff down. 
+
+My first attempt was to use Helm 3, have it spit out the manifest files and then debug it from there. 
+But since it was doing both ZooKeeper and Kafka, it was a bit like drinking from a fire hose. I prefer
+the divide and conquer approach especially after the big bang approach does not work. 
 
 I was lucky to find this [tutorial on managing statefulsets on the Kubernetes site using ZooKeeper](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/). The scripts as written did not work without change in any environment
-where I ran it except maybe GKE. But trial and error and troubleshooting is a good way to learn.
+where I ran it except maybe GKE. Kubernetes has great documentation and an awesome community. Trial and error and troubleshooting is a good way to learn. I tried the statefulset manifest files as written locally and in the shared OSE env and it did not work. But at least it was small enough so I can follow. 
 
 I base this tutorial from the one on the Kubernetes site on ZooKeeper and StatefulSet
-but I am going to deploy to MiniKube, local Open Shift, and KIND.
+but I am going to deploy to MiniKube, local Open Shift, and KIND. (So far, I have written about MiniKube and OpenShift already and got it to work).
+
 I have a similar version of this Kubernetes ZooKeeper deploy working on a multi-node shared,
- corporate locked down environment. This is a new version based on the example.
- I will simulate some of the issues that I encountered as I think there is a lot to learn.
+corporate locked-down environment. I had to do a lot of extra steps that don't make a lot of sense to me yet. 
+This is a new version based on the example. I will simulate some of the issues that I encountered as I think there is a lot to learn while I went through this exercise. 
 
 ZooKeeper is a nice tool to start StatefulSets with because it is small and lightweight,
-yet exhibits a lot of the same needs as many disturbed, stateful, clustered applications.
+yet exhibits a lot of the same needs as many disturbed, stateful, clustered applications (Kafka, Hadoop, Cassandra, Consul, MongoDB, etc.). 
 
 > BTW, This is not my first rodeo with [ZooKeeper](https://github.com/cloudurable/zookeeper-cloud) or [Kafka](https://github.com/cloudurable/kafka-cloud) or even [deploying stateful clustered services (cassandra)](https://github.com/cloudurable/cassandra-image)
   or [managing them](https://www.linkedin.com/pulse/spark-cluster-metrics-influxdb-rick-hightower/) or setting up [KPIs](https://github.com/cloudurable/spark-cluster), but this is the first time I wrote about doing it with Kubernetes. I have also written [leadership election libs](https://github.com/advantageous/elekt) and have done [clustering](https://github.com/advantageous/qbit) with tools like ZooKeeper, namely, etcd and [Consul](https://github.com/advantageous/elekt-consul).
 
 ## Where to find the code
+
 You can find the code for this project at: 
 * [Mini-Kube](https://github.com/cloudurable/kube-zookeeper-statefulsets/tree/redhat-minikube-1) - branch that got the zookeeper example running in minikube and RedHat OSE installed on my local laptop.  
 
@@ -94,6 +107,7 @@ After this tutorial, you will know the following.
 
 
 Later follow on tutorials might show:
+* How to deploy to OSE
 * How to write deploy scripts with Kustomize to target local vs. remote deployments
 * How to write deploy scripts with Helm 3 to target local vs. remote deployments
 * How to create your metrics gatherers and use them with Prometheus
@@ -101,6 +115,17 @@ Later follow on tutorials might show:
 * How to install Istio with ZooKeeper to get dashboards
 * How to install Istio with ZooKeeper to get mTLS  
 * How to write a Spring Boot app that uses Kafka, and Istio
+* How to write operators
+
+I have written these three at some level already:
+1. Tutorial 1: MiniKube
+1. Tutorial 2: Open Shift 
+1. Tutorial 3: Using Kustomize 
+
+I have not written tutorial 4 yet, but I already decided it will be on using config maps. 
+Tutorial 5 will be running Kafka on top of ZooKeeper. I already wrote the code. 
+
+It should be fun and you can do it all from your laptop. :) 
 
 ____
 
@@ -125,18 +150,18 @@ While the other tutorial required a cluster with at least four nodes (with 2 CPU
 Consul or etcd if you are familiar with them. It gets used by Kafka and Hadoop and quite a few others. Personally, I prefer Consul
 and etcd. But since a lot of projects use it, it is very common.
 
-ZooKeeper allows you perform CRUD operations on config and watch for updates to the config. The config can be the state of your cluster (which nodes are up or down who is the leader). Think of it like a consistent view of config data ordered in a file system like hierarchy. The major difference between a regular file system to store config is that a ZooKeeper cluster forms an ensemble so that all of the data is in-sync using a consensus algorithm. If you are familiar with these concepts from Consul, etcd or even Spark or Cassandra or MongoDB then you have a basic understanding of ZooKeeper too.
+ZooKeeper allows you to perform CRUD operations on config and watch for updates to the config. It uses a consensus algorithm that guarantees that all servers have the same view of the config more or less. The config can be the state of your cluster (which nodes are up or down who is the leader). Think of it like a consistent view of config data ordered in a file system like hierarchy. The major difference between a regular file system to store config is that a ZooKeeper cluster forms an ensemble so that all of the data is in-sync using a consensus algorithm. If you are familiar with these concepts from Consul, etcd or even Spark or Cassandra or MongoDB then you have a basic understanding of ZooKeeper too.
 
 
 While Consul and etcd use [RAFT](https://raft.github.io/) as a consensus algorithm, ZooKeeper ensures uses the Zab consensus protocol to replicate data in a consistent state across all members of the ensemble. Both [Zab](https://cwiki.apache.org/confluence/display/ZOOKEEPER/Zab+vs.+Paxos)) and RAFT are faster, lighter than [Paxos](https://en.wikipedia.org/wiki/Paxos_(computer_science) which you may have studied in school but have similar concepts.
 
 ZooKeeper uses Zab protocol to elect a leader. The ZooKeeper ensemble can't write data unless there is a leader. This keeps the data
-very consistent. The ZooKeeper ensemble replicates all writes to a quorum defined by Zab protocol before the data becomes visible to clients. As stated if you are familiar with quorums from Cassandra, MongoDB, etcd or Consul, it is really more of the same ideas behind quorums. A quorum is a majority of ZooKeeper nodes in the ensemble and the leader. "For instance, if the ensemble has three servers, a component that contains the leader and one other server constitutes a quorum. If the ensemble can not achieve a quorum, the ensemble cannot write data." --[Zookeeper Basics](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#zookeeper-basics)
+very consistent. The ZooKeeper ensemble replicates all writes to a quorum defined by Zab protocol before the data becomes visible to clients. As stated if you are familiar with quorums from Cassandra, MongoDB, etcd or Consul, it is really more of the same ideas behind quorums. A quorum is a majority of ZooKeeper nodes in the ensemble and the leader. "For instance, if the ensemble has three servers, a component that contains the leader and one other server constitute a quorum. If the ensemble can not achieve a quorum, the ensemble cannot write data." --[Zookeeper Basics](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#zookeeper-basics)
 
 ZooKeeper servers store config in memory. The config memory is periodically written to disk.
-Also every change to a ZooKeeper instance get written to a a Write Ahead Log (WAL) which is on disk.  
+Also, every change to a ZooKeeper instance gets written to a Write Ahead Log (WAL) which is on disk.  
 ZooKeeper nodes that crash or are updated, recover by reading the last snapshot and then replaying the WAL.
-After a snapshot the WALs are deleted. This prevents the disk from filling up. --[Zookeeper Basics](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#zookeeper-basics)
+After a snapshot, the WALs are deleted. This prevents the disk from filling up. --[Zookeeper Basics](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#zookeeper-basics)
 
 ____
 
@@ -156,7 +181,7 @@ minikube start --kubernetes-version v1.16.0 \
               --memory='6000mb'
 ```
 
-We choose kubernetes version 1.16.0, using hyperkit with 4 CPUs, 10GB of disk and 6 GB of memory for the whole cluster.
+We choose Kubernetes version 1.16.0, using hyperkit with 4 CPUs, 10GB of disk space and 6 GB of memory for the whole cluster.
 
 You should add some extra memory too and a bit extra disk space. This should all run on a modern laptop with at least 16GB of ram.
 
@@ -165,7 +190,7 @@ ___
 
 ## Creating a ZooKeeper Ensemble
 
-Just like the other example this one has a manifest that contains a Headless Service, a Service, a PodDisruptionBudget, and a StatefulSet. --[Creating a ZooKeeper Ensemble](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#creating-a-zookeeper-ensemble)
+Just like the other example, this one has a manifest that contains a Headless Service, a Service, a PodDisruptionBudget, and a StatefulSet. --[Creating a ZooKeeper Ensemble](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#creating-a-zookeeper-ensemble)
 
 #### zookeeper.yaml Kubernetes Objects: Headless Service, a Service, a PodDisruptionBudget, and a StatefulSet
 ```yaml
@@ -308,7 +333,7 @@ spec:
 The above is almost the exact same as the one in the other tutorial except I changed the name
 of the scripts, the docker image and made the names longer so they would be easier to read.
 In other words, it won't work on minikube or local Open Shift (minishift or Red Hat CodeReady Containers),
-but how it does't work is a teachable moment.
+but how it doesn't work is a teachable moment. I learn the most when things break. 
 
 ### Create the statefulset no edits
 
@@ -325,7 +350,7 @@ poddisruptionbudget.policy/zookeeper-pdb created
 statefulset.apps/zookeeper created
 ```
 
-Next let's check to see if the pods for the ZooKeeper StatefulSet were created.
+Next, let's check to see if the pods for the ZooKeeper StatefulSet were created.
 
 #### Check status of pods in statefulset
 ```sh
@@ -425,7 +450,7 @@ being deployed on the same Kubernetes worker node/host (`topologyKey: "kubernete
 As I stated earlier, in later tutorials we would like to use an overlay with Kustomize to override such config for local dev vs.
 an industrial integration or prod cluster. But as a workaround, let's turn the `affinity/podAntiAffinity` rule into more of
 a suggestion with `preferredDuringSchedulingIgnoredDuringExecution`. While you will likely want `requiredDuringSchedulingIgnoredDuringExecution` for production, you may get away with `preferredDuringSchedulingIgnoredDuringExecution`
-for development. What this statements do is really spelled out well in their name, but if you want to dive deeper, I suggest
+for development. What these statements do is really spelled out well in their name, but if you want to dive deeper, I suggest
 [Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/).
 
 
@@ -462,7 +487,7 @@ spec:
 
 Ok. You will need to change to `preferredDuringSchedulingIgnoredDuringExecution` and
 remove `requiredDuringSchedulingIgnoredDuringExecution` (edit `zookeeper.yaml`).
-Then you need to delete the Kubernetes objects from the cluster using the yaml file
+Then you need to delete the Kubernetes objects from the cluster using the YAML file
 for the `statefulset` and then recreate Kubernetes objects for `the statefulset`.
 
 From the command line, delete the `statefulset` objects.
@@ -576,7 +601,6 @@ This means that you will have to recreate minikube with more memory.
 
 
 
-
 #### Checking status of zookeeper statefulsets with kubectl describe and get
 ```sh
 kubectl describe statefulsets zookeeper
@@ -610,12 +634,12 @@ zookeeper   2/3     17m
 
 ```
 
-You can see that it created all of the pods like it suppose to but it is forever waiting on the last pod by looking
+You can see that it created all of the pods as it suppose to but it is forever waiting on the last pod by looking
 at `Pods Status:        2 Running / 1 Waiting / 0 Succeeded / 0 Failed`.
 Also doing a `kubectl get  statefulsets zookeeper`
-shows that only 2 of the 3 pods is ready as well (`zookeeper   2/3     17m`).
+shows that only 2 of the 3 pods are ready as well (`zookeeper   2/3     17m`).
 
-Since the `statefulset` wouldn't fit into memory on you local dev environment,
+Since the `statefulset` wouldn't fit into memory on your local dev environment,
 let's recreate minikube with more memory. You will delete minikube and then create it again.
 
 ```sh
@@ -639,7 +663,7 @@ minikube start  --kubernetes-version v1.16.0 \
 ⌛  Waiting for: apiserver proxy etcd scheduler controller dns
 🏄  Done! kubectl is now configured to use "minikube"                
 ```
-It fit two ZooKeeper nodes/container/pods into 6GB so figured that kube control plane took up some space and you just need another 1.5GB for our 3rd Zookeeper node.
+It fit two ZooKeeper nodes/container/pods into 6GB so figured that Kube control plane took up some space and you just need another 1.5GB for our 3rd Zookeeper node.
 It was a swag. Less memory for `minikube` means more memory for your other development tools (IDE, etc.).
 
 > By the way, this eats up a lot of memory for just a local dev environment so later in another tutorial,
@@ -649,7 +673,7 @@ It was a swag. Less memory for `minikube` means more memory for your other devel
 Now let's create the ZooKeeper `statefulset` and check its status.
 
 
-#### Create ZooKeeper `statefulset` and check satus with kubectl get pods -w
+#### Create ZooKeeper `statefulset` and check status with kubectl get pods -w
 ```sh
 kubectl apply -f zookeeper.yaml   
 
@@ -731,16 +755,16 @@ datadir-zookeeper-2   Bound    pvc-e8a57062-64b9   10Gi       RWO            sta
 ```
 
 You can see that each instance claims a volume and you can also see that Minikube creates the volumes on the fly.
-It will be interesting to look at the default behavior of OpenShift later.
+It will be interesting to look at the default behavior of OpenShift later in the next article.
 
-How can we trust that this all works? You can look at logs for errors. You can connect to the kubernetes console and see if we see get see errors. I mean so far it looks like it is working! Yeah!
+How can we trust that this all works? You can look at logs for errors. You can connect to the Kubernetes console and see if we see get see errors. I mean so far it looks like it is working! Yeah!
 
 Let's connect to an instance and see if you can run some commands. You will use network cat ([nc](https://en.wikipedia.org/wiki/Netcat))
 to send  ***ZooKeeper Commands*** also known as "The Four Letter Words" to ZooKeeper port 2181 which was configured for
 the `zookeeper-service`'s `client` port service (see
 [ZooKeeper](https://zookeeper.apache.org/doc/r3.4.14/zookeeperAdmin.html) admin guide for more details on ZooKeeper Commands).
 
-The command `kubectl  exec -it zookeeper-0` will run a command on a pod. The `-it` options allows us to have an interactive
+The command `kubectl  exec -it zookeeper-0` will run a command on a pod. The `-it` options allow us to have an interactive
 terminal so you will run bash and poke around with some ZooKeeper commands.
 
 
@@ -775,7 +799,7 @@ Mode: follower
 Note: To run a zookeeper in standalone set `StatefulSet` `replicas` to 1 and the parameter `--servers` to 1.
 When you do this the mode will be `Mode: standalone`. This is useful for local development
 to save space. This will really help if you are trying to run some tests on your local laptop.
-Also try adjusting the memory lower and allocate less cpu.
+Also, try adjusting the memory lower and allocate less CPU.
 
 #### zookeeper.yaml - Running ZooKeeper in standalone mode
 ```yaml
@@ -812,7 +836,7 @@ The ZooKeeper command `dump` lists the outstanding sessions and ephemeral nodes 
 This only works on the leader.
 Your master is the one that returned `Mode: leader` from `echo srvr | nc localhost 2181 | grep Mode`.
 
-#### Run the dump command on the master and other .
+#### Run the dump command on the master and others
 ```sh
 kubectl  exec -it zookeeper-1 bash
 
@@ -1109,21 +1133,21 @@ else
 fi
 ```
 The results of `echo ruok | nc 127.0.0.1 2181` is stored into `OK` and if it is "imok"
-then the `ready_live.sh` scripts returns normally (0) or it signals that there was an
+then the `ready_live.sh` scripts return normally (0) or it signals that there was an
 error (1).
 
 ## Recap 1
 
-Let's recap what you did so far. You modified the yaml manifest for our ZooKeeper `statefulset`
+Let's recap what you did so far. You modified the YAML manifest for our ZooKeeper `statefulset`
 to use `requiredDuringSchedulingIgnoredDuringExecution` versus `preferredDuringSchedulingIgnoredDuringExecution`.
 You then noticed that you did not have enough memory for Minikube so you increased.
 Along the way you did some debugging with `kubectl describe`, `kubectl get`, and `kubectl exec`.
-Then you walked through the logs can compared what you know about `statefulsets` and ZooKeeper
+Then you walked through the logs can be compared what you know about `statefulsets` and ZooKeeper
 with the output of the logs.
 
 
 ## Facilitating Leader Election
-This section is based off of [Facilitating Leader Election](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#facilitating-leader-election).
+This section is based on [Facilitating Leader Election](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#facilitating-leader-election).
 
 Each ZooKeeper server node in the ZooKeeper ensemble has to have a unique identifier associated with a network address. These
 identifiers are known to every node.
@@ -1144,7 +1168,7 @@ zookeeper-2
 The above runs the command hostname on all three ZooKeeper pods.
 
 The Kubernetes StatefulSet controller gives each Pod a unique hostname based on its index.
-The hostnames are "${statefulset_name}-${index}"". In the yaml manifest file the `replicas`
+The hostnames are "${statefulset_name}-${index}"". In the YAML manifest file the `replicas`
 was set to 3. Therefore the  StatefulSet controller creates three Pods with their hostnames set to `zookeeper-0`, `zookeeper-1`, and `zookeeper-3`.
 
 #### zookeeper.yaml StatefulSet replicas is set to 3
@@ -1201,9 +1225,9 @@ zookeeper-2.zookeeper-headless.default.svc.cluster.local
 
 The zookeeper-headless service creates a domain for each pod in the statefulset.
 
-The [DNS A records](https://en.wikipedia.org/wiki/List_of_DNS_record_types) in Kubernetes DNS resolve the FQDNs to the Pods’ IP addresses. If the Pods gets reschedules or upgrading, the A records will put to new IP addresses, but the name will stay the same.
+The [DNS A records](https://en.wikipedia.org/wiki/List_of_DNS_record_types) in Kubernetes DNS resolve the FQDNs to the Pods’ IP addresses. If the Pods gets reschedule or upgrading, the A records will put to new IP addresses, but the name will stay the same.
 
-ZooKeeper was configured to use a config file called zoo.cfg (`/opt/zookeeper/conf/zoo.cfg` which is specified in the `start.sh` file which we will cover later). You can use `kubectl exec` to cat the contents of the zoo.cfg.
+The ZooKeeper was configured to use a config file called zoo.cfg (`/opt/zookeeper/conf/zoo.cfg` which is specified in the `start.sh` file which we will cover later). You can use `kubectl exec` to cat the contents of the zoo.cfg.
 
 ### /opt/zookeeper/conf/zoo.cfg Contents of zookeeper config file
 
@@ -1227,7 +1251,7 @@ server.2=zookeeper-1.zookeeper-headless.default.svc.cluster.local:2888:3888
 server.3=zookeeper-2.zookeeper-headless.default.svc.cluster.local:2888:3888
 ```
 This file gets generated by `start.sh`'s `create_config()` function which gets included by the Dockerfile which we will cover later.
-Notice that `server.1`, `server.2`, and `server.3` properties are set to the fully qualified `URL:port` (the FDQNs) of the `zookeeper-headless` service. This is also done by a for loop in the `start.sh`'s `create_config()` function.
+Notice that `server.1`, `server.2`, and `server.3` properties are set to the fully qualified `URL:port` (the FDQNs) of the `zookeeper-headless` service. This is also done by a `for loop` in the `start.sh`'s `create_config()` function.
 The `start.sh` is specified in the zookeeper.yaml file.
 
 #### zookeeper.yaml - specifying StatefulSet.spec.template.containers[0].command
@@ -1289,11 +1313,11 @@ See [Achieving Consensus](https://kubernetes.io/docs/tutorials/stateful-applicat
 
 #### Sanity Testing the Ensemble
 
-This section is based off of [Sanity Testing the Ensemble](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#sanity-testing-the-ensemble).
+This section is based on [Sanity Testing the Ensemble](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#sanity-testing-the-ensemble).
 
 Let's test to see if our ZooKeeper ensemble actually works.
 You will use the [zkCli.sh](https://www.tutorialspoint.com/zookeeper/zookeeper_cli.htm) which is
-the ZooKeeper command line interface.
+the ZooKeeper command-line interface.
 
 With the ZooKeeper CLI operations you can:
 * Create znodes
@@ -1306,7 +1330,7 @@ With the ZooKeeper CLI operations you can:
 * Delete a znode
 
 A znode in ZooKeeper is like a file in that it has contents and like a folder
-in that it can have children which are other znode.
+in that, it can have children who are other znode.
 
 Let's write the value `world` into our ZooKeeper ensemble called `/hello` into zookeeper-0.
 
@@ -1389,10 +1413,10 @@ kubectl exec zookeeper-0 zkCli.sh get /hello
 The value will be the same value you wrote the last time. The ZooKeeper ensemble needs
 a quorum before it can write to a znode.
 
-For more background information on this see [Tolerating Node Failure](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#managing-the-zookeeper-process). The two tutorials cover this concept in a completely different but complimentary way.
+For more background information on this see [Tolerating Node Failure](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#managing-the-zookeeper-process). The two tutorials cover this concept in a completely different but complementary way.
 
 ## Providing Durable Storage
-This section is very loosely derived from [Providing Durable Storage](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#sanity-testing-the-ensemble) tutorial. ZooKeeper stores its data in the Kubernetes volumes using the generated persistent volume claims that you specified in the yaml manifest.
+This section is very loosely derived from [Providing Durable Storage](https://kubernetes.io/docs/tutorials/stateful-application/zookeeper/#sanity-testing-the-ensemble) tutorial. ZooKeeper stores its data in the Kubernetes volumes using the generated persistent volume claims that you specified in the YAML manifest.
 
 #### zookeeper.yaml volume template in StatefulSet..volumeClaimTemplates
 ```yaml
@@ -1429,7 +1453,7 @@ spec:
 ```
 
 Notice that the volumeClaimTemplates will create persistent volume claims for the pods.
-If you shut down the whole ZooKeeper `statefulset`, the volumes will not get delete.
+If you shut down the whole ZooKeeper `statefulset`, the volumes will not get deleted.
 And if you recreate the ZooKeeper `statefuleset`, the same value will be present.
 Let's do it.
 
@@ -1476,8 +1500,7 @@ because the volumes are still there.
 
 The `volumeClaimTemplates` of the ZooKeeper StatefulSet’s spec specified a PersistentVolume for each pod.
 
-When a pod in the ZooKeeper's StatefulSet is rescheduled or upgraded, it will have the PersistentVolume mounted to the ZooKeeper server's data directory. The persistent data will still be there. This same concept would work with Cassandra or Consul or etcd or
-any database.
+When a pod in the ZooKeeper's StatefulSet is rescheduled or upgraded, it will have the PersistentVolume mounted to the ZooKeeper server's data directory. The persistent data will still be there. This same concept would work with Cassandra or Consul or etcd or any database.
 
 #### Configuring a Non-Privileged User
 
@@ -1510,5 +1533,12 @@ to see the ZooKeeper Stateful Set.
 #### Kubernetes Dashboard showing ZooKeeper Stateful Set
 ![](images/dashboard-zookeeper-statefulset.png)
 
+## We did it
+
+We did it. The skills we used to analyze ZooKeeper will be available for other clustered software. 
+The biggest part to me is learning how to debug with something that goes wrong.
+But our example still does not run in OpenShift.  In the next tutorial, we will get it running in OpenShift. 
+
+ 
 
 
