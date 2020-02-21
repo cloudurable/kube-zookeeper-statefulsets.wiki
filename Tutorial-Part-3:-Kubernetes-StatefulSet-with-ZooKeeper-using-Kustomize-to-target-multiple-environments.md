@@ -71,4 +71,156 @@ commonLabels:
 
 ```
 
-kustomization.yml is the 
+The `kustomization.yml` file is the manifest file for ***kustomize***.  The directive `resources: - zookeeper.yml` is specifying the yaml file, which looks a lot like the last one from the last tutorial. The `commonLabels: app: zookeeper` is specifying common labels and selectors so you don't have to repeat the same labels over and over. 
+The `commonLabels` sets labels on all kube objects. The `commonLabels` are applied both to label selector fields and label fields.
+
+The `zookeeper.yaml` file is just like before except there is nothing specific to prod or dev and there are no labels because we supplied them with `commonLabels` already. 
+
+#### base/zookeeper.yml
+```yaml 
+apiVersion: v1
+kind: Service
+metadata:
+  name: zookeeper-headless
+spec:
+  ports:
+  - port: 2888
+    name: server
+  - port: 3888
+    name: leader-election
+  clusterIP: None
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zookeeper-service
+spec:
+  ports:
+  - port: 2181
+    name: client
+---
+apiVersion: policy/v1beta1
+kind: PodDisruptionBudget
+metadata:
+  name: zookeeper-pdb
+spec:
+  maxUnavailable: 1
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: zookeeper
+spec:
+  serviceName: zookeeper-headless
+  replicas: 1
+  updateStrategy:
+    type: RollingUpdate
+  podManagementPolicy: OrderedReady
+  template:
+    spec:
+      containers:
+      - name: kubernetes-zookeeper
+        imagePullPolicy: Always
+        image: "cloudurable/kube-zookeeper:0.0.4"
+        resources:
+          requests:
+            memory: "500Mi"
+            cpu: "0.25"
+        ports:
+        - containerPort: 2181
+          name: client
+        - containerPort: 2888
+          name: server
+        - containerPort: 3888
+          name: leader-election
+        command:
+        - sh
+        - -c
+        - "start.sh --servers=3 "
+        readinessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "ready_live.sh 2181"
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        livenessProbe:
+          exec:
+            command:
+            - sh
+            - -c
+            - "ready_live.sh 2181"
+          initialDelaySeconds: 10
+          timeoutSeconds: 5
+        volumeMounts:
+        - name: datadir
+          mountPath: /var/lib/zookeeper
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: init-zoo
+          command: 
+            - chown 
+            - -R 
+            - 1000:1000
+            - /var/lib/zookeeper 
+          image: ubuntu:18.04
+          imagePullPolicy: Always 
+          resources: {} 
+          securityContext: 
+            runAsUser: 0 
+          terminationMessagePath: /dev/termination-log 
+          terminationMessagePolicy: File 
+          volumeMounts: 
+          - name: datadir
+            mountPath: /var/lib/zookeeper
+
+  volumeClaimTemplates:
+  - metadata:
+      name: datadir
+    spec:
+      accessModes: [ "ReadWriteOnce" ]
+      resources:
+        requests:
+          storage: 10Gi
+
+```
+
+Now we want to base another config based on this base. It is like we inherit all of the settings and just override the ones that we want. Let's first do this with dev. 
+
+## Dev Directory 
+
+```sh
+└── overlays
+    └─── dev
+        ├── kustomization.yml
+        └── zookeeper-dev.yml
+```
+
+You want to override the replicas and set it to 1 so we save memory when we run this on our laptop. 
+You want to use the pod affinity `preferredDuringSchedulingIgnoredDuringExecution` so that we can run this
+on a local dev Kubernetes cluster that only has one node. You also want to change the command that starts up zookeeper to specify the number of servers in the ensemble, e.g., `command: ... start.sh --servers=1`. Lastly, 
+you want to run with less memory and less CPU so it fits nicely on our laptop. 
+
+To do this we will specify a yaml file with just the things we want to override and then specify that in the `kustomization.yml` manifest file by using `patchesStrategicMerge:` and `bases:`.
+
+#### dev/kustomization.yml
+```yaml
+bases:
+- ../../base/
+
+patchesStrategicMerge:
+- zookeeper-dev.yml
+
+commonLabels:
+  deployment-env: dev
+
+```
+
+Notice that `bases` specifies the base yaml file from before. Then `patchesStrategicMerge` is a yaml file with the parts that you want to override. 
+
+
+
