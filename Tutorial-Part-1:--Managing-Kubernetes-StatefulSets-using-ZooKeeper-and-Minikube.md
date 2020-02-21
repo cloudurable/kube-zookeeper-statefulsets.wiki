@@ -5,7 +5,7 @@ I was having a really hard time deploying Kafka to Kubernetes.
 It worked fine when we were doing development and integration.
 We started with [Minikube](https://github.com/kubernetes/minikube) for local development.
 
-If you are not interested in the background and want to skip to the meat of the matter go ahead and [skip ahead](#Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#where-to-find-the-code).
+If you are not interested in the background and want to skip to the meat of the matter go ahead and [skip ahead](#where-to-find-the-code).
 
 We created a MicroSerivce that uses Kafka in Spring Boot. We ran Kafka in minikube with Helm 2.
 By the way, Minikube is a mini Kubernetes that easily runs on macOS, Linux, and Windows.
