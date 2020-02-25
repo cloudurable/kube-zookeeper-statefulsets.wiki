@@ -128,6 +128,27 @@ The `overlays` directory has a directory per target environment, namely, `prod`,
 Then you can split the data specific to production (`prod`) or lightweight `dev` or our `dev-3` (dev but running three zookeeper instances in the ensemble).
 
 
+#### Bases and overlays for this tutorial
+
+```
++---------------+            +---------------------+      +-------------------+
+|               |  overrides |                     |  ovr |                   |
+|  base         +----------->+    overlay/dev      +------> overlay/dev-3     |
+|               |            |                     |      |                   |
++--------+------+            +---------------------+      +-------------------+
+         |
+         |
+         |
+         |                           +----------------------+
+         |         overrides         |                      |
+         +-------------------------->+    overlay/prod      |
+                                     |                      |
+                                     +----------------------+
+
+```
+
+
+
 ## Base Directory
 
 This is a simple example so we just have two files in our `base` directory.
@@ -538,8 +559,8 @@ The directive `patchesStrategicMerge` is used to override attributes from a base
 
 
  Kustomize is a template-free way to customize Kubernetes object files by using overlays and [directives](https://kubectl.docs.kubernetes.io/pages/reference/kustomize.html) called transformers, meta sources, and generators.
- Kustomize is simpler to use than a full blown template engine like Helm and allows you
- to have mulitple deployment environments from the same base manifest files.
+ Kustomize is simpler to use than a full-blown template engine like Helm and allows you
+ to have multiple deployment environments from the same base manifest files.
 
 
 #### Bases and overlays for this tutorial
