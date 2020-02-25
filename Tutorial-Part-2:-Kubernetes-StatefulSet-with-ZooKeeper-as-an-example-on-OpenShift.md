@@ -2,7 +2,7 @@
 
 ## Background
 
-This is part 2. In part 1 of this tutorial, we got an example of a ZooKeeper StatefulSet running locally with [minkube](https://kubernetes.io/docs/tasks/tools/install-minikube/). 
+This is part 2. In part 1 of this tutorial, we got an example of a ZooKeeper StatefulSet running locally with [minkube](https://kubernetes.io/docs/tasks/tools/install-minikube/).
 
 This really builds on the last tutorial and deploys to Red Hat Open Shift local dev. Please refer to the [first tutorial](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube).
 
@@ -12,7 +12,7 @@ I have a similar version of this Kubernetes ZooKeeper deploy working on a multi-
  corporate locked-down environment. This is a new version based on the example.
  I will simulate some of the issues that I encountered as I think there is a lot to learn.
 
-If for some reason you would like more background on this tutorial - [background](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#background). 
+If for some reason you would like more background on this tutorial - [background](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#background).
 
 ZooKeeper is a nice tool to start StatefulSets with because it is small and lightweight,
 yet exhibits a lot of the same needs as many disturbed, stateful, clustered applications.
@@ -21,7 +21,7 @@ yet exhibits a lot of the same needs as many disturbed, stateful, clustered appl
   or [managing them](https://www.linkedin.com/pulse/spark-cluster-metrics-influxdb-rick-hightower/) or setting up [KPIs](https://github.com/cloudurable/spark-cluster), but this is the first time I wrote about doing it with Kubernetes. I have also written [leadership election libs](https://github.com/advantageous/elekt) and have done [clustering](https://github.com/advantageous/qbit) with tools like ZooKeeper, namely, etcd and [Consul](https://github.com/advantageous/elekt-consul).
 
 ## Where to find the code
-You can find the code for this project at: 
+You can find the code for this project at:
 * [Mini-Kube](https://github.com/cloudurable/kube-zookeeper-statefulsets/tree/redhat-minikube-1) - branch that got the zookeeper example running in minikube and RedHat OSE installed on my local laptop.  
 
 ## Running ZooKeeper, A Distributed System Coordinator
@@ -31,13 +31,15 @@ real clusters with many nodes and uses Apache Zookeeper.
 This tutorial will demonstrate Kubernetes StatefulSets as well as PodDisruptionBudgets, and PodAntiAffinity.
 Specifically, you will deploy to a local Open Shift instance (4.2, but 4.3 is out).
 
+If you don't want to deploy to a Red Hat Open Shift environment, then just skip to tutorial three.
+
 
 
 ## Objectives
 
 After this tutorial, you will know the following.
 
-* How to deploy a ZooKeeper ensemble on Open Shift 
+* How to deploy a ZooKeeper ensemble on Open Shift
 * How to debug common issues
 
 
@@ -70,9 +72,9 @@ While the tutorial on the Kubernetes site required a cluster with at least four 
 
 ____
 
-## Trouble in paradise
+## Recall our trouble in paradise
 
-The zookeeper manifests that we started with would not run on minikube or local Open Shift (minishift or Red Hat CodeReady Containers) when we started. In the last tutorial, we showed how to run the ZooKeeper ensemble on minikube and how to debug issues like affinity/anti-affinity, lack of resources, etc. 
+The zookeeper manifests that we started with would not run on minikube or local Open Shift (minishift or Red Hat CodeReady Containers) when we started. In the last tutorial, we showed how to run the ZooKeeper ensemble on minikube and how to debug issues like affinity/anti-affinity, lack of resources, etc.
 
 The key was to change `requiredDuringSchedulingIgnoredDuringExecution` which blocks zookeeper nodes from
 being deployed on the same Kubernetes worker node/host (`topologyKey: "kubernetes.io/hostname"`) to `preferredDuringSchedulingIgnoredDuringExecution`.
@@ -111,22 +113,22 @@ spec:
 
 
 In the next, tutorial we would like to use an overlay with Kustomize to override such config for local dev vs.
-an industrial integration or prod cluster. Please check that one out too. 
+an industrial integration or prod cluster. Please check that one out too.
 
 Let's recap what you did so far. You modified the yaml manifest for our ZooKeeper `statefulset`
 to use `requiredDuringSchedulingIgnoredDuringExecution` versus `preferredDuringSchedulingIgnoredDuringExecution`.
 You then noticed that you did not have enough memory for Minikube so you increased.
 Along the way you did some debugging with `kubectl describe`, `kubectl get`, and `kubectl exec`.
 Then you walked through the logs and compared what you know about `statefulsets` and ZooKeeper
-with the output of the logs. Then you ran a bunch of commands to prove to you that the ZooKeeper ensemble was really working. 
+with the output of the logs. Then you ran a bunch of commands to prove to you that the ZooKeeper ensemble was really working. You even added znode and read them. Now let's get this running on Open Shift CRC.
 
 #### Running OpenShift Install on your Laptop with Red Hat CodeReady Containers
 
 First, you need to install a local Open Shift.
 
-They used to call the Open Shift for local deploys minishift which was like minikube but for Open Shift. 
+They used to call the Open Shift for local deploys minishift which was like minikube but for Open Shift.
 Now they changed it to Red Hat CodeReady Container which just rolls off the tongue. Fire that marketing guy!
-Minishift is for Open Shift 3.9 but not for the latest Open Shift of 4.3. 
+Minishift is for Open Shift 3.9 but not for the latest Open Shift of 4.3.
 
 
 Follow the instructions [here (Install on your Laptop with Red Hat CodeReady Containers)](https://cloud.redhat.com/openshift/install/crc/installer-provisioned),
@@ -135,7 +137,7 @@ you may have to sign up and become a Red Hat member.
 
 You may want to delete `minikube` (`minikube delete`) or at least stop it unless you have an amazing laptop.
 
-Once you install the open shift minishift like tool, aka CRC for short, you will want to run it. 
+Once you install the open shift minishift like tool, aka CRC for short, you will want to run it.
 
 #### Start Open Shift CRC
 
@@ -156,7 +158,7 @@ INFO
 INFO You can now run 'crc console' and use these credentials to access the OpenShift web console
 ```
 
-Then you want to add all of the `oc` tools to the command line. The oc tools work with Open Shift. 
+Then you want to add all of the `oc` tools to the command line. The oc tools work with Open Shift.
 
 #### Set up the environment variables with oc-env
 
@@ -165,8 +167,8 @@ eval $(crc oc-env)
 
 ```
 
-Next, you will want to make sure you switch contexts using kubecx. 
-If you don't know about kubectx, please see this [Kubernetes cheatsheet that I wrote](http://cloudurable.com/blog/kubernetes_k8s_kubectl_cheat_sheet/index.html). 
+Next, you will want to make sure you switch contexts using kubecx.
+If you don't know about kubectx, please see this [Kubernetes cheatsheet that I wrote](http://cloudurable.com/blog/kubernetes_k8s_kubectl_cheat_sheet/index.html).
 
 #### Use kubectx to list Kubernetes contexts
 
