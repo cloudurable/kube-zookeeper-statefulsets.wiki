@@ -546,6 +546,22 @@ kubectl apply -k overlay/dev
 
 ```
 
+## Debugging and testing that it all works 
+
+Recall how to do the following in case something didn't work or you want to ensure that the ZooKeeper ensemble
+is really working (hint: you should test it):
+
+* [How to check the status of pods in statefulset](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#check-status-of-pods-in-statefulset-for-the-third-time)
+* [How to debug why the statefulset did not work](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#debug-why-the-statefulset-did-not-work)
+* [How to delete statefulset objects using zookeeper.yaml](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#delete-statefulset-objects-using-zookeeperyaml)
+* [How to check the status of zookeeper-2 node with kubectl describe](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#checking-status-of-zookeeper-2-node-with-kubectl-describe)
+* [How to connect to ZooKeeper instance and see if it is working using netcat](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#connecting-to-zookeeper-instance-to-and-see-if-it-is-working-if-you-need-to-debug-later)
+* [How to use ruok shows](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#the-ruok-shows-up-a-lot-in-the-logs-beause-it-is-used-for-liveness-and-readiness-probes)
+* [How to test with kubectl exec and zkCli.sh to write 'world' to znode /hello on zookeeper-0](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#use-kubectl-exec-and-zkclish-to-write-world-to-znode-hello-on-zookeeper-0)
+* [How to test with kubectl exec and zkCli.sh to read from znode /hello on zookeeper-1](https://github.com/cloudurable/kube-zookeeper-statefulsets/wiki/Tutorial-Part-1:--Managing-Kubernetes-StatefulSets-using-ZooKeeper-and-Minikube#use-kubectl-exec-and-zkclish-to-read-from-znode-hello-on-zookeeper-1)
+
+
+You should really ensure that it works before you end this tutorial. 
 
 ## Conclusion
 
