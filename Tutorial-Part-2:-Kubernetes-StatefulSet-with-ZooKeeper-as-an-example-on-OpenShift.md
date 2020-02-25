@@ -385,7 +385,7 @@ crc console
 ## then login to the OpenShift web console
 
 ```
-![](images/open-shift-zookeeper-topology.png)
+![](https://github.com/cloudurable/kube-zookeeper-statefulsets/raw/master/images/open-shift-zookeeper-topology.png)
 
 ## That is all for now
 
