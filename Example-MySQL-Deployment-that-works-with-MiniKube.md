@@ -3,6 +3,8 @@
 
 This is from [Run a single instance at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/).
 
+> This page shows you how to run a single-instance stateful application in Kubernetes using a PersistentVolume and a Deployment. The application is MySQL.
+
 
 
 #### mysql.yml 
