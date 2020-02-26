@@ -91,15 +91,27 @@ spec:
  
 This is from [Run a Single-Instance Stateful Application at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/). 
 
+#### openPort.sh - Open Port 
 ```sh
 #!/bin/sh
 
 kubectl port-forward --namespace default svc/mysql 3306:3306 &
 
 ```
-
+#### openPort.sh - Open Port quiet 
 ```sh
 #!/bin/sh
 nohup kubectl port-forward --namespace default svc/mysql 3306:3306 > mysql.out 2> mysql.err &
+
+```
+
+#### closePort.sh - Close it 
+```sh
+#!/bin/sh
+set -x
+ps | grep "kubectl port-forward" | grep "svc/mysql"  |  awk '{print  $1}' | xargs kill
+sleep 7
+ps | grep "kubectl port-forward" | grep "svc/mysql"  |  awk '{print  $1}' | xargs kill -9
+ps | grep "kubectl port-forward" | grep "svc/mysql"
 
 ```
