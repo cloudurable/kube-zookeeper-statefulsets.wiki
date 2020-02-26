@@ -1,7 +1,7 @@
 # Run a single stateful instance with MySQL using MiniKube 
 
 
-This is from [Run a single instance at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/).
+This is from [Run a Single-Instance Stateful Application at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/).
 
 > This page shows you how to run a single-instance stateful application in Kubernetes using a PersistentVolume and a Deployment. The application is MySQL.
 
@@ -89,4 +89,4 @@ spec:
  1028  kubectl run -it --rm --image=mysql:5.6 --restart=Never mysql-client -- mysql -h mysql -ppassword
 ```
  
-This is from [Run a single instance at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/). 
+This is from [Run a Single-Instance Stateful Application at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/). 
