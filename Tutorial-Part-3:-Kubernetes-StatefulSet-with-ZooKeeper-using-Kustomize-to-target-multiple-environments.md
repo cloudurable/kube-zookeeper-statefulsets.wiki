@@ -290,7 +290,7 @@ spec:
 
 ```
 
-The `commonLabels` is a `kustomize` transform as it transforms the ZooKeeper Kubernetes
+The `commonLabels` is a `kustomize` transform as it transforms the ZooKeeper Kubernetes manifest
 and adds labels and match labels to resources. This transform gets rid of a lot of duplicate code.
 
 Now we want to base another config based on this base. It is like we inherit all of the settings and just override the ones that we want. Let's first do this with dev.
@@ -329,6 +329,10 @@ Notice that `bases` specifies the base yaml file from before. Then `patchesStrat
 
 The `patchesStrategicMerge` applies patches to the matching Kube object (it matches by Group/Version/Kind + Name/Namespace). The patch file you specify is `zookeeper-dev.yml` and it contains just the config definitions that you want to override. This keeps files for an environment small as the environment specific file just overrides
 the parts that are different.
+
+The `kubectl` command allows a strategic merge patch against any manifest using the [patch command](https://kubernetes.io/docs/tasks/run-application/update-api-object-kubectl-patch/#use-a-strategic-merge-patch-to-update-a-deployment). The patch does not replace a list by default. Instead, it can add items to lists. In other words, the list will be merged with the existing list defined in the base. This is not always what happens when you use a strategic merge patch on a list. In some cases, the list is replaced, not merged.
+
+With a strategic merge patch, a list is either replaced or merged depending on its patch strategy. The patch strategy is specified by the value of the `patchStrategy` key in a field tag in the Kubernetes source code. You use the default in this example. 
 
 Let's look at the bits that we override.
 
