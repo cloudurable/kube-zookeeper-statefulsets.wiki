@@ -90,3 +90,16 @@ spec:
 ```
  
 This is from [Run a Single-Instance Stateful Application at Kubernetes site](https://kubernetes.io/docs/tasks/run-application/run-single-instance-stateful-application/). 
+
+```sh
+#!/bin/sh
+
+kubectl port-forward --namespace default svc/mysql 3306:3306 &
+
+```
+
+```sh
+#!/bin/sh
+nohup kubectl port-forward --namespace default svc/mysql 3306:3306 > mysql.out 2> mysql.err &
+
+```
